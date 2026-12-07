@@ -1,0 +1,3 @@
+{
+  "extends": "@DailyUI/config/tsconfig.base.json"
+}
