@@ -14,6 +14,19 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 - **Authentication** - Better-Auth
 - **Vite+** - Unified Vite toolchain, workspace task runner, linting, and formatting
 
+## Adding a component of the day
+
+Each day lives in its own folder under `apps/web/src/days/`, named `NNN-slug` (e.g. `002-parking-timer`).
+The number gives the route (`/day/2`), and the folder is picked up automatically: there is nothing to register.
+
+```
+apps/web/src/days/002-parking-timer/
+├── meta.ts    # export default { title, summary, situation, tags, date } satisfies DayMeta
+└── demo.tsx   # export default function Demo() — the component in its real-life situation
+```
+
+The glossary on `/` lists every day and searches its number, title, summary, situation and tags.
+
 ## Getting Started
 
 First, install the dependencies:
