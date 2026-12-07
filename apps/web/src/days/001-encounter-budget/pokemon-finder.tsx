@@ -251,27 +251,22 @@ export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: Pokemon
             />
           ) : (
             availability.total > 0 && (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1.5">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
                 {availability.groups
                   .flatMap((group) => group.items)
                   .map((g) => {
                     const routes = availability.count.get(g.id) ?? 0;
+                    const label = `${g.name}: ${routes} ${routes === 1 ? "route" : "routes"}`;
                     return (
                       <li key={g.id}>
                         <button
-                          aria-label={`${g.name}: ${routes} ${routes === 1 ? "route" : "routes"}`}
-                          className="group flex w-full flex-col items-center gap-1.5 rounded-sm border px-2 pt-2.5 pb-2 text-center outline-none transition-colors hover:border-foreground/25 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                          aria-label={label}
+                          className="flex w-full justify-center rounded-sm outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring"
                           onClick={() => setGame(g)}
+                          title={label}
                           type="button"
                         >
-                          <GameCover
-                            className="h-16 w-full drop-shadow-sm transition-transform group-hover:-translate-y-0.5"
-                            game={g}
-                          />
-                          <span className="w-full truncate font-medium text-xs">{g.name}</span>
-                          <span className="text-[10px] text-muted-foreground tabular-nums">
-                            {routes} {routes === 1 ? "route" : "routes"}
-                          </span>
+                          <GameCover className="h-20 w-full drop-shadow-sm" game={g} />
                         </button>
                       </li>
                     );
