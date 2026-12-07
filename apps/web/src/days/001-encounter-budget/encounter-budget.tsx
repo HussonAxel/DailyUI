@@ -932,8 +932,9 @@ export function EncounterBudget({
           </>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3 text-muted-foreground text-xs">
-          <span className="min-w-0 text-pretty">
+        {/* Full width, and as tall as the panel's previous/next bar so both top borders line up. */}
+        <div className="-mx-4 -mb-4 mt-auto flex h-14 shrink-0 items-center justify-between gap-3 border-t px-4 text-muted-foreground text-xs">
+          <span className="line-clamp-2 min-w-0 text-pretty">
             {mode === "pokemon"
               ? "Pick a game, then a place to open its encounter budget. Box art: Bulbagarden Archives."
               : game && !location

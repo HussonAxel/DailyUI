@@ -469,7 +469,7 @@ export function PokemonPanel({
       </div>
 
       {(prev !== undefined || next !== undefined) && (
-        <nav aria-label="Other Pokémon" className="grid shrink-0 grid-cols-2 border-t">
+        <nav aria-label="Other Pokémon" className="grid h-14 shrink-0 grid-cols-2 border-t">
           <Neighbour direction="prev" id={prev} onNavigate={onNavigate} />
           <Neighbour direction="next" id={next} onNavigate={onNavigate} />
         </nav>
