@@ -351,7 +351,10 @@ async function main() {
          * by trade or transfer if not in the wild. 0 when it has none (Let's Go, Sword &
          * Shield, Scarlet & Violet, Colosseum, XD), its own dexes being the full list.
          */
-        national: NATIONAL_DEX[group.identifier] ?? NATIONAL_DEX_BY_GENERATION[Number(group.generation_id)] ?? 0,
+        national:
+          NATIONAL_DEX[group.identifier] ??
+          NATIONAL_DEX_BY_GENERATION[Number(group.generation_id)] ??
+          0,
         /** The game's own Pokédexes (regional, islands, DLC), in game order. */
         dexes: csv.pokedex_version_groups
           .filter((d) => d.version_group_id === v.version_group_id)
@@ -529,7 +532,10 @@ async function main() {
   for (const id of [...usedDexes].sort((a, b) => a - b)) {
     const identifier = csv.pokedexes.find((d) => Number(d.id) === id)?.identifier ?? String(id);
     dexes[id] = {
-      name: (dexNames.get(id) ?? titleCase(identifier)).replace(/^Original |^Updated |^Extended /, ""),
+      name: (dexNames.get(id) ?? titleCase(identifier)).replace(
+        /^Original |^Updated |^Extended /,
+        "",
+      ),
       entries: csv.pokemon_dex_numbers
         .filter((r) => Number(r.pokedex_id) === id)
         .map((r): [number, number] => [Number(r.species_id), Number(r.pokedex_number)])
