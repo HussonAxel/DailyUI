@@ -245,6 +245,8 @@ export function EncounterBudget({
   const [pickedMethod, setPickedMethod] = useState<number | null>(null);
   const [hover, setHover] = useState<Hover>(null);
   const [listOpen, setListOpen] = useState(false);
+  /** Group the list scrolls to (a "+N more" cell was clicked); `at` re-triggers it. */
+  const [jump, setJump] = useState<{ key: Unit["key"]; at: number } | null>(null);
   const [mode, setMode] = useState(defaultMode);
   const listId = useId();
   const fieldId = useId();
@@ -721,9 +723,12 @@ export function EncounterBudget({
                         >
                           {more > 0 ? (
                             <button
-                              aria-label={`${more} more ${unit.label} Pokémon: show the list`}
+                              aria-label={`${more} more ${unit.label} Pokémon: show them in the list`}
                               className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 font-semibold text-foreground/80 text-sm tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                              onClick={() => setListOpen(true)}
+                              onClick={() => {
+                                setListOpen(true);
+                                setJump({ key: unit.key, at: Date.now() });
+                              }}
                               type="button"
                             >
                               +{more}
@@ -923,6 +928,7 @@ export function EncounterBudget({
                           onHover={setHover}
                           units={units}
                           hover={hover}
+                          jump={jump}
                         />
                       </motion.div>
                     )}

@@ -1,7 +1,7 @@
 import { cn } from "@DailyUI/ui/lib/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { SearchIcon, XIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { PokemonTypeIcon } from "@/components/pokemon-type-icon";
 
@@ -32,6 +32,7 @@ export function BudgetList({
   selected,
   odds,
   known,
+  jump,
 }: {
   id: string;
   units: Unit[];
@@ -41,6 +42,8 @@ export function BudgetList({
   selected: number | null;
   odds: (n: number) => string;
   known: boolean;
+  /** Scroll to this group's header (a "+N more" cell was clicked); `at` re-triggers it. */
+  jump?: { key: Unit["key"]; at: number } | null;
 }) {
   const [query, setQuery] = useState("");
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
@@ -73,6 +76,30 @@ export function BudgetList({
     estimateSize: () => ROW,
     overscan: 10,
   });
+
+  // Jumping to a group: clear the filter (it may hide the group), then scroll the list to
+  // its header, bring the list into view once it has expanded, and flash the header.
+  const [flash, setFlash] = useState<Unit["key"] | null>(null);
+  useEffect(() => {
+    if (!jump) return;
+    setQuery("");
+    setFlash(jump.key);
+    const t = setTimeout(() => setFlash(null), 1400);
+    return () => clearTimeout(t);
+  }, [jump]);
+  useEffect(() => {
+    if (flash === null || !scrollEl) return;
+    const index = rows.findIndex((r) => r.kind === "header" && r.unit.key === flash);
+    if (index < 0) return;
+    virtualizer.scrollToIndex(index, { align: "start" });
+    const t = setTimeout(
+      () => scrollEl.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+      300,
+    );
+    return () => clearTimeout(t);
+    // Only when a jump starts (or the list mounts for it), not on every hover.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flash, scrollEl, rows]);
 
   const rowClass = (lit: boolean) =>
     cn(
@@ -132,8 +159,9 @@ export function BudgetList({
                   >
                     <div
                       className={cn(
-                        "flex h-full items-center gap-2 rounded-sm border-b px-2 font-semibold text-[11px] text-foreground/80 uppercase tracking-wider",
-                        hover === unit.key && "bg-accent",
+                        "flex h-full items-center gap-2 rounded-sm border-b px-2 font-semibold text-[11px] text-foreground/80 uppercase tracking-wider transition-colors duration-500",
+                        (hover === unit.key || flash === unit.key) && "bg-accent",
+                        flash === unit.key && "text-foreground",
                       )}
                     >
                       {unit.type === "unknown" ? (
