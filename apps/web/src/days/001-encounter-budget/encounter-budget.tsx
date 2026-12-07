@@ -699,8 +699,9 @@ export function EncounterBudget({
                           animate={{ opacity: lit(unit) ? 1 : dim }}
                           className={cn(
                             "relative aspect-square overflow-hidden rounded-sm border transition-[border-color] duration-150",
+                            // Only the border carries the type colour: no fill.
                             colours(unit).tile,
-                            unit.alt && "bg-transparent",
+                            "bg-transparent",
                             // The hovered run gets one shared outline instead of a border per cell.
                             hovered && "border-transparent!",
                           )}
