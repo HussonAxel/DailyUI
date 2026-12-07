@@ -46,6 +46,7 @@ import { PokemonTypeIcon } from "@/components/pokemon-type-icon";
 
 import { BudgetList } from "./budget-list";
 import { Placeholder } from "./placeholder";
+import { GameCover } from "./game-cover";
 import { GameDex } from "./game-dex";
 import { PokemonPanel } from "./pokemon-panel";
 import { PokemonFinder } from "./pokemon-finder";
@@ -512,7 +513,7 @@ export function EncounterBudget({
                 <div className="flex flex-col gap-1.5">
                   <ComboboxLabel htmlFor={`${fieldId}-game`}>Game</ComboboxLabel>
                   <ComboboxInput
-                    icon={<Gamepad2Icon />}
+                    icon={game ? <GameCover className="size-6" game={game} /> : <Gamepad2Icon />}
                     id={`${fieldId}-game`}
                     placeholder="Red, Emerald, gen 4…"
                   />
@@ -528,6 +529,7 @@ export function EncounterBudget({
                         <ComboboxCollection>
                           {(g: Game) => (
                             <ComboboxItem key={g.id} value={g}>
+                              <GameCover className="size-6" game={g} />
                               <span className="flex-1 truncate">{g.name}</span>
                               <span className="text-[10px] text-muted-foreground tabular-nums">
                                 {g.locations.length} routes
@@ -933,7 +935,7 @@ export function EncounterBudget({
         <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3 text-muted-foreground text-xs">
           <span className="min-w-0 text-pretty">
             {mode === "pokemon"
-              ? "Pick a place to open its encounter budget."
+              ? "Pick a game, then a place to open its encounter budget. Box art: Bulbagarden Archives."
               : game && !location
                 ? "In-game Pokédex numbers from PokéAPI. Pick a route to see its encounters."
                 : ready && method !== null

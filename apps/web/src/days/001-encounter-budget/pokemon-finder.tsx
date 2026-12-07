@@ -18,6 +18,7 @@ import { type Virtualizer, useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowRightIcon, CircleOffIcon, Gamepad2Icon, MapPinIcon, SearchIcon } from "lucide-react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { GameCover } from "./game-cover";
 import { Placeholder } from "./placeholder";
 import { PokemonTypeIcon } from "@/components/pokemon-type-icon";
 
@@ -158,7 +159,7 @@ export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: Pokemon
           <div className="flex flex-col gap-1.5">
             <ComboboxLabel htmlFor={`${fieldId}-game`}>Game</ComboboxLabel>
             <ComboboxInput
-              icon={<Gamepad2Icon />}
+              icon={game ? <GameCover className="size-6" game={game} /> : <Gamepad2Icon />}
               id={`${fieldId}-game`}
               placeholder={pokemon ? `${availability.total} games` : "Pick a Pokémon first"}
               ref={gameInput}
@@ -173,6 +174,7 @@ export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: Pokemon
                   <ComboboxCollection>
                     {(g: Game) => (
                       <ComboboxItem key={g.id} value={g}>
+                        <GameCover className="size-6" game={g} />
                         <span className="flex-1 truncate">{g.name}</span>
                         <span className="text-muted-foreground text-xs tabular-nums">
                           {availability.count.get(g.id)}{" "}
@@ -249,23 +251,31 @@ export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: Pokemon
             />
           ) : (
             availability.total > 0 && (
-              <ul className="flex flex-wrap gap-1.5">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1.5">
                 {availability.groups
                   .flatMap((group) => group.items)
-                  .map((g) => (
-                    <li key={g.id}>
-                      <button
-                        className="flex h-7 items-center gap-1.5 rounded-full border bg-muted/50 px-2.5 text-xs outline-none transition-colors hover:border-foreground/20 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-                        onClick={() => setGame(g)}
-                        type="button"
-                      >
-                        {g.name}
-                        <span className="text-muted-foreground tabular-nums">
-                          {availability.count.get(g.id)}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                  .map((g) => {
+                    const routes = availability.count.get(g.id) ?? 0;
+                    return (
+                      <li key={g.id}>
+                        <button
+                          aria-label={`${g.name}: ${routes} ${routes === 1 ? "route" : "routes"}`}
+                          className="group flex w-full flex-col items-center gap-1.5 rounded-sm border px-2 pt-2.5 pb-2 text-center outline-none transition-colors hover:border-foreground/25 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => setGame(g)}
+                          type="button"
+                        >
+                          <GameCover
+                            className="h-16 w-full drop-shadow-sm transition-transform group-hover:-translate-y-0.5"
+                            game={g}
+                          />
+                          <span className="w-full truncate font-medium text-xs">{g.name}</span>
+                          <span className="text-[10px] text-muted-foreground tabular-nums">
+                            {routes} {routes === 1 ? "route" : "routes"}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
               </ul>
             )
           )}
