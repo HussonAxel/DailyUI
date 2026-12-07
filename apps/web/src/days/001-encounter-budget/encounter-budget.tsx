@@ -397,7 +397,7 @@ export function EncounterBudget({
   return (
     <div
       className={cn(
-        "flex max-w-full overflow-hidden rounded-sm border bg-card text-card-foreground shadow-xs/5",
+        "flex w-full max-w-full overflow-hidden rounded-sm border bg-card text-card-foreground shadow-xs/5",
         className,
       )}
       onKeyDown={(e) => {
@@ -416,7 +416,7 @@ export function EncounterBudget({
       {/* With the panel open, keep enough height for it to read comfortably. */}
       <div
         className={cn(
-          "flex w-[720px] max-w-full shrink-0 flex-col gap-4 p-4",
+          "flex min-w-0 flex-1 flex-col gap-4 p-4",
           selected !== null && "min-h-[42rem]",
         )}
       >

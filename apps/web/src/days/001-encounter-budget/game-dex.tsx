@@ -210,7 +210,7 @@ export function GameDex({
           ) : (
             <ul
               ref={grid}
-              className="-mx-1 grid max-h-[30rem] grid-cols-6 gap-1.5 overflow-y-auto overscroll-contain px-1 py-1"
+              className="-mx-1 grid max-h-[30rem] grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1.5 overflow-y-auto overscroll-contain px-1 py-1"
             >
               {shown.map((e) => {
                 const p = pokemonInfo(e.id);
