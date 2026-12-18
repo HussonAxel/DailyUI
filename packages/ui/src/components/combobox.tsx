@@ -6,6 +6,8 @@ import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import type * as React from "react";
 
 const Combobox = ComboboxPrimitive.Root;
+export const ComboboxTrigger = ComboboxPrimitive.Trigger;
+export const ComboboxSearch = ComboboxPrimitive.Input;
 const ComboboxCollection = ComboboxPrimitive.Collection;
 const ComboboxValue = ComboboxPrimitive.Value;
 /** Inside a `Combobox`: the items left after filtering, for rendering a virtualized list. */
@@ -100,7 +102,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
       data-slot="combobox-list"
       // No top padding: sticky group headers must sit flush with the top edge.
       className={cn(
-        "min-h-0 flex-1 scroll-pt-9 overflow-y-auto overscroll-contain pb-1 data-empty:p-0",
+        "min-h-0 flex-1 scroll-pt-9 overflow-y-auto overscroll-contain pb-1 [scrollbar-width:thin] data-empty:p-0",
         className,
       )}
       {...props}
@@ -113,7 +115,7 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
-        "relative mx-1 flex h-8 cursor-default items-center gap-2 rounded-[calc(var(--radius-sm)-2px)] pr-8 pl-3 text-sm outline-none select-none",
+        "relative ml-1 mr-2 flex h-8 cursor-default items-center gap-2 rounded-[calc(var(--radius-sm)-2px)] pr-8 pl-3 text-sm outline-none select-none",
         "data-highlighted:bg-accent data-highlighted:text-accent-foreground data-selected:font-medium",
         "data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
@@ -149,7 +151,7 @@ function ComboboxGroupLabel({
     <ComboboxPrimitive.GroupLabel
       data-slot="combobox-group-label"
       className={cn(
-        "sticky top-0 z-10 mb-0.5 flex h-8 items-center justify-between gap-2 border-b bg-muted/95 px-3 font-semibold text-[11px] text-foreground/80 uppercase tracking-wider backdrop-blur-sm",
+        "sticky top-0 z-10 mb-0.5 flex h-8 items-center justify-between gap-2 border-b bg-muted pl-3 pr-5 font-semibold text-[11px] text-foreground/80 uppercase tracking-wider backdrop-blur-sm",
         className,
       )}
       {...props}
