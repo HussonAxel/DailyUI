@@ -1,1 +1,1 @@
-export { cn } from "cn"
+export { cn } from "@DailyUI/ui/lib/utils";

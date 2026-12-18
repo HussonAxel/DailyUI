@@ -32,7 +32,7 @@ function DayComponent() {
   const Demo = useMemo(() => lazy(entry.load), [entry]);
 
   return (
-    <main className="container mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-[1472px] flex-col gap-6 px-4 py-8">
       <Link className="flex w-fit items-center gap-1 text-muted-foreground text-xs hover:text-foreground" to="/">
         <ArrowLeftIcon className="size-3.5" />
         Glossary
@@ -69,7 +69,7 @@ function DayComponent() {
 
       <section
         aria-label="Demo"
-        className="flex min-h-96 items-center justify-center border bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-6"
+        className="flex min-h-96 min-w-0 items-center justify-center"
       >
         <Suspense fallback={<Loader />}>
           <Demo />
