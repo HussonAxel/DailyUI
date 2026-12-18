@@ -1,3 +1,4 @@
+import { Evolution } from "./evolution";
 import { cn } from "@DailyUI/ui/lib/utils";
 import {
   ArrowRightIcon,
@@ -12,7 +13,7 @@ import {
   SparklesIcon,
   XIcon,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, memo, useEffect, useMemo, useRef, useState } from "react";
 
 import { PokemonTypeIcon } from "@/components/pokemon-type-icon";
 
@@ -77,7 +78,7 @@ export interface PokemonPanelProps {
  * Side panel with everything about one Pokémon: where it is now, how hard it is
  * to catch, its stats, and every other place it lives in the same game.
  */
-export function PokemonPanel({
+export const PokemonPanel = memo(function PokemonPanel({
   id,
   game,
   location,
@@ -92,8 +93,9 @@ export function PokemonPanel({
   onOpenRoute,
   onFindElsewhere,
 }: PokemonPanelProps) {
+  const [tab, openTab] = useState("Overview");
   const p = pokemonInfo(id);
-  const { weak, resist, immune } = defensiveCoverage(p.types);
+  const { weak, resist, immune } = useMemo(() => defensiveCoverage(p.types), [p.types]);
   const [copied, setCopied] = useState(false);
   // Kept while browsing with ↑/↓, to compare shinies.
   const [shiny, setShiny] = useState(false);
@@ -106,29 +108,37 @@ export function PokemonPanel({
   }, [id]);
 
   // Every other place in this game, with each way to meet the Pokémon there.
-  const places = encounters
-    ? Object.entries(encounters)
-        .map(([loc, all]) => {
-          const ways = all
-            .filter(([pk]) => pk === id)
-            .map(([, method, min, max, chance]) => ({
-              method,
-              min,
-              max,
-              chance,
-              known: methodOddsKnown(all, method),
-            }));
-          const best = Math.max(-1, ...ways.map((w) => (w.known ? w.chance : -1)));
-          return { location: locationsById.get(Number(loc))!, ways, best };
-        })
-        .filter((r) => r.location && r.ways.length)
-        .sort(
-          (a, b) =>
-            Number(b.location.id === location?.id) - Number(a.location.id === location?.id) ||
-            b.best - a.best ||
-            a.location.name.localeCompare(b.location.name, "en", { numeric: true }),
-        )
-    : [];
+  const places = useMemo(
+    () =>
+      encounters
+        ? Object.entries(encounters)
+            .map(([loc, all]) => {
+              const ways = all
+                .filter(([pk]) => pk === id)
+                .map(([, method, min, max, chance]) => ({
+                  method,
+                  min,
+                  max,
+                  chance,
+                  known: methodOddsKnown(all, method),
+                }));
+              const best = Math.max(-1, ...ways.map((w) => (w.known ? w.chance : -1)));
+              return { location: locationsById.get(Number(loc))!, ways, best };
+            })
+            .filter((r) => r.location && r.ways.length)
+            .sort(
+              (a, b) =>
+                Number(b.location.id === location?.id) - Number(a.location.id === location?.id) ||
+                b.best - a.best ||
+                a.location.name.localeCompare(b.location.name, "en", { numeric: true }),
+            )
+        : [],
+    [encounters, id, location?.id],
+  );
+
+  const primaryHex = swatchOf(p.types[0]).hex;
+  const secondaryHex = swatchOf(p.types[1] ?? p.types[0]).hex;
+  const coverGradient = `radial-gradient(circle 130px at 14% 8%, ${primaryHex}73, transparent 72%), radial-gradient(circle 145px at 88% 112%, ${secondaryHex}${p.types.length > 1 ? "66" : "3d"}, transparent 72%)`;
 
   const share = here && known ? here.tokens : undefined;
   const tier = share !== undefined ? rarity(share) : here ? null : undefined;
@@ -182,29 +192,12 @@ export function PokemonPanel({
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" ref={scroller}>
-        {/* Cover tinted with the Pokémon's types, artwork overlapping it. */}
+        {/* Cover tinted with the Pokémon's types via pure radial gradients (zero blur cost). */}
         <div className="relative px-3 pt-3">
-          <div className="relative h-24 overflow-hidden rounded-sm bg-muted">
-            {p.types.map((t, i) => (
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute size-40 rounded-full opacity-60 blur-2xl",
-                  swatchOf(t).cell,
-                  i === 0 ? "-top-16 -left-6" : "-right-8 -bottom-20",
-                )}
-                key={t}
-              />
-            ))}
-            {p.types.length === 1 && (
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute -right-10 -bottom-24 size-44 rounded-full opacity-30 blur-2xl",
-                  swatchOf(p.types[0]).cell,
-                )}
-              />
-            )}
+          <div
+            className="relative h-24 overflow-hidden rounded-sm bg-muted"
+            style={{ backgroundImage: coverGradient }}
+          >
             <span
               aria-hidden
               className="absolute right-3 bottom-1 font-mono font-semibold text-4xl text-foreground/15 tabular-nums tracking-tighter"
@@ -215,10 +208,10 @@ export function PokemonPanel({
               aria-label={shiny ? "Show the regular colours" : "Show the shiny colours"}
               aria-pressed={shiny}
               className={cn(
-                "absolute top-2 right-11 flex size-7 items-center justify-center rounded-sm backdrop-blur outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                "absolute top-2 right-11 flex size-7 items-center justify-center rounded-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                 shiny
                   ? "bg-amber-400 text-amber-950 hover:bg-amber-300"
-                  : "bg-background/60 text-foreground/80 hover:bg-background hover:text-foreground",
+                  : "bg-background/80 text-foreground/80 hover:bg-background hover:text-foreground",
               )}
               onClick={() => setShiny((s) => !s)}
               title={shiny ? "Regular" : "Shiny"}
@@ -228,7 +221,7 @@ export function PokemonPanel({
             </button>
             <a
               aria-label={`${p.name} on Bulbapedia`}
-              className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-sm bg-background/60 text-foreground/80 backdrop-blur outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-sm bg-background/80 text-foreground/80 outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               href={entryUrl(p)}
               rel="noreferrer"
               target="_blank"
@@ -240,6 +233,7 @@ export function PokemonPanel({
             <img
               alt={shiny ? `${p.name}, shiny` : p.name}
               className="size-full object-contain p-1.5 drop-shadow-sm"
+              decoding="async"
               height={475}
               key={shiny ? "shiny" : "regular"}
               src={shiny ? shinyUrl(id) : spriteUrl(id)}
@@ -281,58 +275,86 @@ export function PokemonPanel({
               )}
             </span>
           </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <ActionButton icon={<SearchIcon />} onClick={onFindElsewhere}>
-              All games
-            </ActionButton>
-            <ActionButton icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
-              {copied ? "Copied" : "Copy"}
-            </ActionButton>
-            <ActionButton href={entryUrl(p)} icon={<ExternalLinkIcon />}>
-              Entry
-            </ActionButton>
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+            {["Overview", "Locations", "Stats"].map((t) => (
+              <button
+                type="button"
+                key={t}
+                aria-pressed={tab === t}
+                className="rounded-md py-2 text-xs aria-pressed:bg-card aria-pressed:shadow-sm"
+                onClick={() => openTab(t)}
+              >
+                {t}
+              </button>
+            ))}
           </div>
+          {tab === "Overview" && (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                <ActionButton icon={<SearchIcon />} onClick={onFindElsewhere}>
+                  All games
+                </ActionButton>
+                <ActionButton icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
+                  {copied ? "Copied" : "Copy"}
+                </ActionButton>
+                <ActionButton href={entryUrl(p)} icon={<ExternalLinkIcon />}>
+                  Entry
+                </ActionButton>
+              </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <Tile label={here ? "Level here" : "Height · weight"}>
-              {here ? levels(here.min, here.max) : `${p.height / 10} m · ${p.weight / 10} kg`}
-            </Tile>
-            <Tile label="Catch rate" sub={`≈ ${Math.round(catchOdds)}% per Poké Ball`}>
-              {p.capture}
-              <span className="font-normal text-muted-foreground text-xs"> / 255</span>
-            </Tile>
-            {here && (
-              <div className="col-span-2 flex flex-col gap-2.5 rounded-sm bg-muted/60 px-3 py-3">
-                <span className="flex items-baseline justify-between text-xs">
-                  <span className="text-muted-foreground">Share of encounters here</span>
-                  <span className="font-medium text-sm tabular-nums">
-                    {share !== undefined ? `${Math.round(share)}%` : "Unknown"}
-                  </span>
-                </span>
-                <span className="relative h-2 overflow-hidden rounded-full bg-foreground/10">
-                  {share !== undefined ? (
-                    <span
-                      className={cn(
-                        "absolute inset-y-0 left-0 rounded-full",
-                        swatchOf(p.types[0]).cell,
+              <div className="grid grid-cols-2 gap-2">
+                <Tile label={here ? "Level here" : "Height · weight"}>
+                  {here ? levels(here.min, here.max) : `${p.height / 10} m · ${p.weight / 10} kg`}
+                </Tile>
+                <Tile label="Catch rate" sub={`≈ ${Math.round(catchOdds)}% per Poké Ball`}>
+                  {p.capture}
+                  <span className="font-normal text-muted-foreground text-xs"> / 255</span>
+                </Tile>
+                {here && (
+                  <div className="col-span-2 flex flex-col gap-2.5 rounded-sm bg-muted/60 px-3 py-3">
+                    <span className="flex items-baseline justify-between text-xs">
+                      <span className="text-muted-foreground">Share of encounters here</span>
+                      <span className="font-medium text-sm tabular-nums">
+                        {share !== undefined ? `${Math.round(share)}%` : "Unknown"}
+                      </span>
+                    </span>
+                    <span className="relative h-2 overflow-hidden rounded-full bg-foreground/10">
+                      {share !== undefined ? (
+                        <span
+                          className={cn(
+                            "absolute inset-y-0 left-0 rounded-full",
+                            swatchOf(p.types[0]).cell,
+                          )}
+                          style={{ width: `${Math.max(share, 1.5)}%` }}
+                        />
+                      ) : (
+                        <span className="absolute inset-0 bg-[repeating-linear-gradient(135deg,var(--color-foreground)_0_2px,transparent_2px_6px)] opacity-25" />
                       )}
-                      style={{ width: `${Math.max(share, 1.5)}%` }}
-                    />
-                  ) : (
-                    <span className="absolute inset-0 bg-[repeating-linear-gradient(135deg,var(--color-foreground)_0_2px,transparent_2px_6px)] opacity-25" />
-                  )}
-                </span>
-                {share === undefined && (
-                  <span className="text-[11px] text-muted-foreground">
-                    PokéAPI lists who appears with this method, not how often.
-                  </span>
+                    </span>
+                    {share === undefined && (
+                      <span className="text-[11px] text-muted-foreground">
+                        PokéAPI lists who appears with this method, not how often.
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
 
-          {game && (
+              <a
+                className="flex items-center justify-center gap-2 rounded-md border p-2 text-sm hover:bg-muted"
+                href={"/day/2?dex=" + p.dex}
+              >
+                Damage calculator <ArrowRightIcon size={15} />
+              </a>
+              <Evolution id={p.dex} navigate={onNavigate} />
+            </>
+          )}
+          {tab === "Locations" && !game && (
+            <ActionButton icon={<SearchIcon />} onClick={onFindElsewhere}>
+              Find across all games
+            </ActionButton>
+          )}
+          {tab === "Locations" && game && (
             <Section
               aside={
                 places.length
@@ -398,73 +420,77 @@ export function PokemonPanel({
               )}
             </Section>
           )}
+          {tab === "Stats" && (
+            <>
+              <Section title="Base stats" aside={`Total ${total}`}>
+                <dl className="grid grid-cols-[4rem_2rem_1fr] items-center gap-x-2 gap-y-1.5 text-xs">
+                  {p.stats.map((v, i) => (
+                    <StatRow key={STATS[i]} label={STATS[i]} value={v} />
+                  ))}
+                </dl>
+              </Section>
 
-          <Section title="Base stats" aside={`Total ${total}`}>
-            <dl className="grid grid-cols-[4rem_2rem_1fr] items-center gap-x-2 gap-y-1.5 text-xs">
-              {p.stats.map((v, i) => (
-                <StatRow key={STATS[i]} label={STATS[i]} value={v} />
-              ))}
-            </dl>
-          </Section>
+              {p.abilities.length > 0 && (
+                <Section title="Abilities">
+                  <ul className="flex flex-wrap gap-1.5 text-xs">
+                    {p.abilities.map(([name, hidden]) => (
+                      <li
+                        className={cn(
+                          "flex items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] border px-2 py-1",
+                          hidden === 1
+                            ? "border-rose-500/45 bg-rose-500/8 text-rose-800 italic dark:text-rose-200/90"
+                            : "border-foreground/25 bg-muted font-medium text-foreground",
+                        )}
+                        key={name}
+                        title={hidden === 1 ? "Hidden ability" : undefined}
+                      >
+                        {hidden === 1 && <EyeOffIcon className="size-3 shrink-0" />}
+                        {name}
+                        {hidden === 1 && <span className="not-italic opacity-75"> · hidden</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
 
-          {p.abilities.length > 0 && (
-            <Section title="Abilities">
-              <ul className="flex flex-wrap gap-1.5 text-xs">
-                {p.abilities.map(([name, hidden]) => (
-                  <li
-                    className={cn(
-                      "flex items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] border px-2 py-1",
-                      hidden === 1
-                        ? "border-rose-500/45 bg-rose-500/8 text-rose-800 italic dark:text-rose-200/90"
-                        : "border-foreground/25 bg-muted font-medium text-foreground",
+              <Section title="Defensive coverage">
+                <dl className="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-2 text-xs">
+                  <dt className="pt-1 text-muted-foreground">Weaknesses</dt>
+                  <dd className="flex flex-wrap gap-1">
+                    {weak.length ? (
+                      weak.map(([t, m]) => <TypeBadge key={t} multiplier={m} type={t} />)
+                    ) : (
+                      <None />
                     )}
-                    key={name}
-                    title={hidden === 1 ? "Hidden ability" : undefined}
-                  >
-                    {hidden === 1 && <EyeOffIcon className="size-3 shrink-0" />}
-                    {name}
-                    {hidden === 1 && <span className="not-italic opacity-75"> · hidden</span>}
-                  </li>
-                ))}
-              </ul>
+                  </dd>
+                  <dt className="pt-1 text-muted-foreground">Resistances</dt>
+                  <dd className="flex flex-wrap gap-1">
+                    {resist.length ? (
+                      resist.map(([t, m]) => <TypeBadge key={t} multiplier={m} type={t} />)
+                    ) : (
+                      <None />
+                    )}
+                  </dd>
+                  <dt className="pt-1 text-muted-foreground">Immunities</dt>
+                  <dd className="flex flex-wrap gap-1">
+                    {immune.length ? immune.map((t) => <TypeBadge key={t} type={t} />) : <None />}
+                  </dd>
+                </dl>
+              </Section>
+            </>
+          )}{" "}
+          {tab === "Overview" && (
+            <Section title="Details">
+              <dl className="flex flex-col divide-y text-sm">
+                <Detail label="Category">{p.genus || "—"}</Detail>
+                <Detail label="Height">{p.height / 10} m</Detail>
+                <Detail label="Weight">{p.weight / 10} kg</Detail>
+                <Detail label="Gender">
+                  <Gender rate={p.gender} />
+                </Detail>
+              </dl>
             </Section>
           )}
-
-          <Section title="Defensive coverage">
-            <dl className="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-2 text-xs">
-              <dt className="pt-1 text-muted-foreground">Weaknesses</dt>
-              <dd className="flex flex-wrap gap-1">
-                {weak.length ? (
-                  weak.map(([t, m]) => <TypeBadge key={t} multiplier={m} type={t} />)
-                ) : (
-                  <None />
-                )}
-              </dd>
-              <dt className="pt-1 text-muted-foreground">Resistances</dt>
-              <dd className="flex flex-wrap gap-1">
-                {resist.length ? (
-                  resist.map(([t, m]) => <TypeBadge key={t} multiplier={m} type={t} />)
-                ) : (
-                  <None />
-                )}
-              </dd>
-              <dt className="pt-1 text-muted-foreground">Immunities</dt>
-              <dd className="flex flex-wrap gap-1">
-                {immune.length ? immune.map((t) => <TypeBadge key={t} type={t} />) : <None />}
-              </dd>
-            </dl>
-          </Section>
-
-          <Section title="Details">
-            <dl className="flex flex-col divide-y text-sm">
-              <Detail label="Category">{p.genus || "—"}</Detail>
-              <Detail label="Height">{p.height / 10} m</Detail>
-              <Detail label="Weight">{p.weight / 10} kg</Detail>
-              <Detail label="Gender">
-                <Gender rate={p.gender} />
-              </Detail>
-            </dl>
-          </Section>
         </div>
       </div>
 
@@ -476,7 +502,7 @@ export function PokemonPanel({
       )}
     </div>
   );
-}
+});
 
 /** Previous or next Pokémon, with its artwork, so browsing doesn't need the grid. */
 function Neighbour({

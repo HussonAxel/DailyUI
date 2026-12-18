@@ -51,6 +51,9 @@ const rank = ({ w, known }: { w: readonly number[]; known: boolean }) => (known 
 const levels = (min: number, max: number) => (min === max ? `Lv. ${min}` : `Lv. ${min}–${max}`);
 
 export interface PokemonFinderProps {
+  initialGame: Game | null;
+  onGame: (g: Game | null) => void;
+  onSearch: (id: number | undefined) => void;
   defaultPokemon?: number;
   /** Opens the Pokémon in the side panel. */
   onSelect: (id: number) => void;
@@ -59,7 +62,14 @@ export interface PokemonFinderProps {
 }
 
 /** Reverse search: pick a Pokémon, see the games it appears in, then the routes where it lives. */
-export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: PokemonFinderProps) {
+export function PokemonFinder({
+  initialGame,
+  onGame,
+  onSearch,
+  defaultPokemon,
+  onSelect,
+  onOpenRoute,
+}: PokemonFinderProps) {
   const fieldId = useId();
   const gameInput = useRef<HTMLInputElement>(null);
   // State, not a ref: the rows mount before the list's ref is attached, and must re-render once it is.
@@ -68,8 +78,10 @@ export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: Pokemon
   const [pokemon, setPokemon] = useState<PokemonEntry | null>(
     () => pokemonList.find((p) => p.id === defaultPokemon) ?? null,
   );
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<Game | null>(initialGame);
+  useLayoutEffect(() => onGame(game), [onGame, game]);
 
+  useLayoutEffect(() => onSearch(pokemon?.id), [pokemon, onSearch]);
   const byPokemon = useQuery({
     queryKey: ["pokedata", "by-pokemon"],
     queryFn: loadByPokemon,
@@ -106,8 +118,8 @@ export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: Pokemon
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <div className="grid gap-3 sm:grid-cols-2">
+    <>
+      <div className="col-span-full grid gap-3 sm:grid-cols-2">
         <Combobox<PokemonEntry>
           autoHighlight
           filter={matchesPokemon}
@@ -193,90 +205,92 @@ export function PokemonFinder({ defaultPokemon, onSelect, onOpenRoute }: Pokemon
         </Combobox>
       </div>
 
-      {!pokemon ? (
-        <Placeholder icon={<MapPinIcon />}>
-          Pick a Pokémon to see which games and routes it can be caught on.
-        </Placeholder>
-      ) : byPokemon.isPending ? (
-        <Placeholder icon={<MapPinIcon />}>Loading…</Placeholder>
-      ) : byPokemon.isError ? (
-        <Placeholder icon={<MapPinIcon />}>
-          Couldn't load the data: {byPokemon.error.message}
-        </Placeholder>
-      ) : (
-        <>
-          <header className="flex items-center gap-3">
-            <button
-              aria-label={`${pokemon.name}: show details`}
-              className="shrink-0 cursor-pointer rounded-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => onSelect(pokemon.id)}
-              title="Show details"
-              type="button"
-            >
-              <img
-                alt={pokemon.name}
-                className="size-14 object-contain"
-                height={56}
-                src={spriteUrl(pokemon.id)}
-                width={56}
-              />
-            </button>
-            <div className="flex min-w-0 flex-col gap-1">
-              <span className="flex items-baseline gap-2">
-                <span className="truncate font-medium">{pokemon.name}</span>
-                <span className="font-mono text-muted-foreground text-xs">
-                  {dexNumber(pokemon.dex)}
+      <div className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4">
+        {!pokemon ? (
+          <Placeholder icon={<MapPinIcon />}>
+            Pick a Pokémon to see which games and routes it can be caught on.
+          </Placeholder>
+        ) : byPokemon.isPending ? (
+          <Placeholder icon={<MapPinIcon />}>Loading…</Placeholder>
+        ) : byPokemon.isError ? (
+          <Placeholder icon={<MapPinIcon />}>
+            Couldn't load the data: {byPokemon.error.message}
+          </Placeholder>
+        ) : (
+          <>
+            <header className="flex items-center gap-3">
+              <button
+                aria-label={`${pokemon.name}: show details`}
+                className="shrink-0 cursor-pointer rounded-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => onSelect(pokemon.id)}
+                title="Show details"
+                type="button"
+              >
+                <img
+                  alt={pokemon.name}
+                  className="size-14 object-contain"
+                  height={56}
+                  src={spriteUrl(pokemon.id)}
+                  width={56}
+                />
+              </button>
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="flex items-baseline gap-2">
+                  <span className="truncate font-medium">{pokemon.name}</span>
+                  <span className="font-mono text-muted-foreground text-xs">
+                    {dexNumber(pokemon.dex)}
+                  </span>
                 </span>
-              </span>
-              <span className="text-muted-foreground text-xs">
-                {availability.total === 0
-                  ? "Can't be met in the wild"
-                  : `Wild in ${availability.total} ${availability.total === 1 ? "game" : "games"}${game ? "" : " · pick one"}`}
-              </span>
-            </div>
-          </header>
+                <span className="text-muted-foreground text-xs">
+                  {availability.total === 0
+                    ? "Can't be met in the wild"
+                    : `Wild in ${availability.total} ${availability.total === 1 ? "game" : "games"}${game ? "" : " · pick one"}`}
+                </span>
+              </div>
+            </header>
 
-          {availability.total === 0 ? (
-            <NotInTheWild
-              byPokemon={byPokemon.data}
-              onPick={(id) => pickPokemon(pokemonList.find((p) => p.id === id) ?? null)}
-              pokemon={pokemon}
-            />
-          ) : game ? (
-            <Routes
-              game={game}
-              locations={availability.locations.get(game.id) ?? []}
-              onOpenRoute={(location, method) => onOpenRoute(game, location, pokemon.id, method)}
-              pokemon={pokemon}
-            />
-          ) : (
-            availability.total > 0 && (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
-                {availability.groups
-                  .flatMap((group) => group.items)
-                  .map((g) => {
-                    const routes = availability.count.get(g.id) ?? 0;
-                    const label = `${g.name}: ${routes} ${routes === 1 ? "route" : "routes"}`;
-                    return (
-                      <li key={g.id}>
-                        <button
-                          aria-label={label}
-                          className="flex w-full justify-center rounded-sm outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring"
-                          onClick={() => setGame(g)}
-                          title={label}
-                          type="button"
-                        >
-                          <GameCover className="h-20 w-full drop-shadow-sm" game={g} />
-                        </button>
-                      </li>
-                    );
-                  })}
-              </ul>
-            )
-          )}
-        </>
-      )}
-    </div>
+            {availability.total === 0 ? (
+              <NotInTheWild
+                byPokemon={byPokemon.data}
+                onPick={(id) => pickPokemon(pokemonList.find((p) => p.id === id) ?? null)}
+                pokemon={pokemon}
+              />
+            ) : game ? (
+              <Routes
+                game={game}
+                locations={availability.locations.get(game.id) ?? []}
+                onOpenRoute={(location, method) => onOpenRoute(game, location, pokemon.id, method)}
+                pokemon={pokemon}
+              />
+            ) : (
+              availability.total > 0 && (
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
+                  {availability.groups
+                    .flatMap((group) => group.items)
+                    .map((g) => {
+                      const routes = availability.count.get(g.id) ?? 0;
+                      const label = `${g.name}: ${routes} ${routes === 1 ? "route" : "routes"}`;
+                      return (
+                        <li key={g.id}>
+                          <button
+                            aria-label={label}
+                            className="flex w-full justify-center rounded-sm outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring"
+                            onClick={() => setGame(g)}
+                            title={label}
+                            type="button"
+                          >
+                            <GameCover className="h-20 w-full drop-shadow-sm" game={g} />
+                          </button>
+                        </li>
+                      );
+                    })}
+                </ul>
+              )
+            )}
+          </>
+        )}
+      </div>
+    </>
   );
 }
 

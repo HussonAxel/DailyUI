@@ -45,6 +45,7 @@ export function BudgetList({
   /** Scroll to this group's header (a "+N more" cell was clicked); `at` re-triggers it. */
   jump?: { key: Unit["key"]; at: number } | null;
 }) {
+  const [sort, setSort] = useState("Default");
   const [query, setQuery] = useState("");
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   const count = units.reduce((n, u) => n + u.members.length, 0);
@@ -67,8 +68,21 @@ export function BudgetList({
         for (const seg of members) out.push({ kind: "pokemon", seg, nested: true });
       }
     }
+    if (sort !== "Default") {
+      const ordered = units
+        .flatMap((u) => u.members)
+        .filter(keep)
+        .sort((a, b) =>
+          sort === "Rarest"
+            ? a.tokens - b.tokens
+            : sort === "Level"
+              ? b.max - a.max
+              : pokemonInfo(a.id).dex - pokemonInfo(b.id).dex,
+        );
+      return ordered.map((seg): Row => ({ kind: "pokemon", seg, nested: false }));
+    }
     return out;
-  }, [units, query]);
+  }, [units, query, sort]);
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -83,6 +97,7 @@ export function BudgetList({
   useEffect(() => {
     if (!jump) return;
     setQuery("");
+    setSort("Default");
     setFlash(jump.key);
     const t = setTimeout(() => setFlash(null), 1400);
     return () => clearTimeout(t);
@@ -109,6 +124,19 @@ export function BudgetList({
 
   return (
     <div className="flex flex-col gap-1.5 pt-1" id={id}>
+      <select
+        aria-label="Sort encounters"
+        className="self-end rounded-md border bg-card p-1.5 text-xs"
+        value={sort}
+        onChange={(e) => {
+          setSort(e.target.value);
+          scrollEl?.scrollTo({ top: 0 });
+        }}
+      >
+        {["Default", ...(known ? ["Rarest"] : []), "Level", "National #"].map((v) => (
+          <option key={v}>{v}</option>
+        ))}
+      </select>
       {count > FILTER_FROM && (
         <label className="flex h-8 items-center gap-2 rounded-sm border bg-muted/50 px-2.5 text-xs transition-colors focus-within:border-ring focus-within:bg-background hover:bg-muted">
           <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
