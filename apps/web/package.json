@@ -6,6 +6,8 @@
     "build": "vp build",
     "serve": "vp preview",
     "dev": "vp dev",
+    "update:sets": "node scripts/update-smogon-sets.ts",
+    "update:usage": "node scripts/update-usage.ts",
     "check-types": "vp build && tsc --noEmit",
     "env:generate": "varlock codegen",
     "auth:generate": "varlock run -- pnpm dlx auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
@@ -15,6 +17,8 @@
     "@DailyUI/auth": "workspace:*",
     "@DailyUI/db": "workspace:*",
     "@DailyUI/ui": "workspace:*",
+    "@pkmn/sets": "^8.0.0",
+    "@smogon/calc": "^0.12.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.107.1",
@@ -40,6 +44,7 @@
   },
   "devDependencies": {
     "@DailyUI/config": "workspace:*",
+    "@pkmn/dex": "^0.11.3",
     "@tanstack/react-query-devtools": "^5.107.1",
     "@tanstack/react-router-devtools": "^1.167.3",
     "@testing-library/dom": "^10.4.2",

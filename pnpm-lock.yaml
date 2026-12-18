@@ -273,6 +273,12 @@ importers:
       '@DailyUI/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@pkmn/sets':
+        specifier: ^8.0.0
+        version: 8.0.0
+      '@smogon/calc':
+        specifier: ^0.12.0
+        version: 0.12.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@6.0.3))
@@ -343,6 +349,9 @@ importers:
       '@DailyUI/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@pkmn/dex':
+        specifier: ^0.11.3
+        version: 0.11.3
       '@tanstack/react-query-devtools':
         specifier: ^5.107.1
         version: 5.108.6(@tanstack/react-query@5.108.6(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
@@ -1140,6 +1149,18 @@ packages:
     resolution: {integrity: sha512-YT6htikBOBQ00XDxZpRZLZ0anEDo7h9s4+YvjRU0/Ng/cLd0D6SZQ3tsms4g/GDer/z8UKlegC5iptEfyRXJcw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
+  '@pkmn/dex-types@0.11.3':
+    resolution: {integrity: sha512-WsrBE1nIUzqYEUVPYN+Usvgh7n8L6xeROgk9LfmICooxx71Ccv4gE2Os6RwUFonE6IsBa2uDKjxGlzPyQrrgPg==}
+
+  '@pkmn/dex@0.11.3':
+    resolution: {integrity: sha512-lqwbdXgDpz2Jg6kTCb7lSlNvtRJPl+RWXTLJal0or+g+aoB3xoV7kqHpvPej7MbUCiOeonOv/rf4YwXs7PJKjw==}
+
+  '@pkmn/sets@8.0.0':
+    resolution: {integrity: sha512-uV+obwB7QYJSwdgbZpCWc3rsIR9pW4awEZr5qia+bVyiqOe3FmR6YL4u+s1+BoSTgmip06qS0FQfyhHRVASJmQ==}
+
+  '@pkmn/types@5.0.0':
+    resolution: {integrity: sha512-kO/o0SfNBwFrsS3IkWJUlTpCBD+2ydVlvGeARbJ5pzZ3YABVXhDbqJCQUX5gRUp9uaWWQoa4gUqQT4LAqCE8Ng==}
+
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
@@ -1268,6 +1289,9 @@ packages:
   '@sindresorhus/merge-streams@4.0.0':
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
+
+  '@smogon/calc@0.12.0':
+    resolution: {integrity: sha512-rNkdYV/ZGIugxD+hZlHdDaZLdGPYRIm+AaMFM18X2T2Pf8jpuuro9aoeiaZh51zcRR4tN3NRjSPoEXZ5ZDTuuA==}
 
   '@solid-primitives/event-listener@2.4.8':
     resolution: {integrity: sha512-t+OuPMGShvq8t7awSbDZ4IpwT/R/i/yQqGsM7ONaPb1H0D86c+MxZyP1vZyc/A3lJK+PE+ZndG8D5vSjnT7/vw==}
@@ -1802,6 +1826,9 @@ packages:
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
+
+  '@types/node@18.19.130':
+    resolution: {integrity: sha512-GRaXQx6jGfL8sKfaIDD6OupbIHBr9jv7Jnaml9tB7l4v068PAOXqfcujMMo5PhbIs6ggR1XODELqahT2R8v0fg==}
 
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
@@ -3609,6 +3636,9 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
+  undici-types@5.26.5:
+    resolution: {integrity: sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA==}
+
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
@@ -4380,6 +4410,20 @@ snapshots:
 
   '@oxlint/plugins@1.94.0': {}
 
+  '@pkmn/dex-types@0.11.3':
+    dependencies:
+      '@pkmn/types': 5.0.0
+
+  '@pkmn/dex@0.11.3':
+    dependencies:
+      '@pkmn/dex-types': 0.11.3
+
+  '@pkmn/sets@8.0.0':
+    dependencies:
+      '@pkmn/types': 5.0.0
+
+  '@pkmn/types@5.0.0': {}
+
   '@polka/url@1.0.0-next.29': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
@@ -4470,6 +4514,10 @@ snapshots:
       - supports-color
 
   '@sindresorhus/merge-streams@4.0.0': {}
+
+  '@smogon/calc@0.12.0':
+    dependencies:
+      '@types/node': 18.19.130
 
   '@solid-primitives/event-listener@2.4.8(solid-js@1.9.20)':
     dependencies:
@@ -5021,6 +5069,10 @@ snapshots:
   '@types/deep-eql@4.0.2': {}
 
   '@types/estree@1.0.11': {}
+
+  '@types/node@18.19.130':
+    dependencies:
+      undici-types: 5.26.5
 
   '@types/node@26.6.11':
     dependencies:
@@ -6384,6 +6436,8 @@ snapshots:
   typescript@6.0.3: {}
 
   ufo@1.6.4: {}
+
+  undici-types@5.26.5: {}
 
   undici-types@8.9.0: {}
 
