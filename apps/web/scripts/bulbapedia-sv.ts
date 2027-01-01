@@ -126,6 +126,17 @@ const num = (s: string | undefined) => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+/** Drop wiki/HTML tags, repeating so nested fragments cannot rebuild a tag. */
+function stripMarkup(value: string): string {
+  let previous: string;
+  let current = value;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]*>/g, "");
+  } while (current !== previous);
+  return current.replace(/[<>]/g, "");
+}
+
 function parsePage(location: string, text: string): Spawn[] {
   const region = /\|\s*region\s*=\s*([^\n|}]+)/.exec(text)?.[1].trim() ?? "Paldea";
   const out: Spawn[] = [];
@@ -139,8 +150,7 @@ function parsePage(location: string, text: string): Spawn[] {
     const [dexText = "", , s = "no", v = "no", levels = "", weightText] = p;
     const dex = Number.parseInt(dexText, 10);
     if (!Number.isFinite(dex)) continue;
-    const [min, max = min] = levels
-      .replace(/<[^>]+>/g, "")
+    const [min, max = min] = stripMarkup(levels)
       .split(/[-–]/)
       .map((x) => num(x))
       .filter((x): x is number => x !== undefined);

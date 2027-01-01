@@ -5,7 +5,10 @@ allowBuilds:
   esbuild: true
   sharp: true
 overrides:
-  vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  minimatch: 11.0.31
+  ws: 8.23.4
+  "@isaacs/nonrecursive-glob-match": 1.1.14
 catalog:
   zod: ^4.6.7
   typescript: ^6.0.3
@@ -30,7 +33,25 @@ permissions:
   "@trpc/client":
     skills: [client-setup, links, superjson]
   "@trpc/server":
-    skills: [adapter-aws-lambda, adapter-express, adapter-fastify, adapter-fetch, adapter-standalone, auth, caching, error-handling, middlewares, non-json-content-types, server-setup, server-side-calls, service-oriented-architecture, subscriptions, trpc-router, validators]
+    skills:
+      [
+        adapter-aws-lambda,
+        adapter-express,
+        adapter-fastify,
+        adapter-fetch,
+        adapter-standalone,
+        auth,
+        caching,
+        error-handling,
+        middlewares,
+        non-json-content-types,
+        server-setup,
+        server-side-calls,
+        service-oriented-architecture,
+        subscriptions,
+        trpc-router,
+        validators,
+      ]
   "@trpc/tanstack-react-query":
     skills: [react-query-classic-migration, react-query-setup]
   drizzle-kit:
